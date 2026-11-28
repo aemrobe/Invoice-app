@@ -20,58 +20,100 @@ export function calculatePaymentDue(createdAtString, paymentTermDays) {
   return date.toISOString().split("T")[0];
 }
 
+export function toSafeNumber(value, fallback = 0) {
+  const parsed = Number(value);
+
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+export function roundMoney(value) {
+  return Number(toSafeNumber(value, 0).toFixed(2));
+}
+
 export function transformInvoiceFormData(
   data,
   status = "pending",
-  exsistingId = null,
+  existingId = null,
 ) {
   const {
     createdAt: created_at,
-    paymentTerms: payment_terms,
-    description,
-    clientName,
-    clientEmail,
-    senderAddress: {
-      street: sender_street,
-      city: sender_city,
-      postcode: sender_post_code,
-      country: sender_country,
-    },
-    clientAddress: {
-      street: client_street,
-      city: client_city,
-      postcode: client_post_code,
-      country: client_country,
-    },
+    paymentTerms: payment_terms = 30,
+    description = "",
+    clientName = "",
+    clientEmail = "",
+    discount = 0,
+    discountType = "fixed",
+    taxRate = 0,
+    senderAddress = {},
+    clientAddress = {},
   } = data;
 
+  const {
+    street: sender_street = "",
+    city: sender_city = "",
+    postcode: sender_post_code = "",
+    country: sender_country = "",
+  } = senderAddress;
+
+  const {
+    street: client_street = "",
+    city: client_city = "",
+    postcode: client_post_code = "",
+    country: client_country = "",
+  } = clientAddress;
+
   const payment_due = calculatePaymentDue(created_at, payment_terms);
-  const id = exsistingId || generateInvoiceId();
+  const id = existingId || generateInvoiceId();
 
   const formattedItems = (data.items || []).map((item) => {
-    const price = Number(item.price);
-    const quantity = Number(item.quantity);
+    const price = Math.max(0, toSafeNumber(item.price, 0));
+    const quantity = Math.max(0, toSafeNumber(item.quantity, 1));
+    const total = price * quantity;
 
     return {
       name: item.name,
-      price,
+      price: roundMoney(price),
       quantity,
-      total: price * quantity,
+      total: roundMoney(total),
     };
   });
 
-  const total = formattedItems.reduce((acc, item) => acc + item.total, 0);
+  const subtotal = formattedItems.reduce((acc, item) => acc + item.total, 0);
+
+  const numericDiscount = Math.max(0, toSafeNumber(discount, 0));
+
+  let calculateDiscountAmount =
+    discountType === "percentage"
+      ? (subtotal * numericDiscount) / 100
+      : numericDiscount;
+
+  // making sure the discountAmount doesn't exceed the subtotal
+  calculateDiscountAmount = Math.min(calculateDiscountAmount, subtotal);
+
+  // making sure the discountedSubTotal doesn't become lower 0 ;
+  let discountedSubTotal = Math.max(subtotal - calculateDiscountAmount, 0);
+
+  const numericTaxRate = Math.max(toSafeNumber(taxRate, 0), 0);
+
+  const taxAmount = (discountedSubTotal * numericTaxRate) / 100;
+  const totalAmount = discountedSubTotal + taxAmount;
 
   const newInvoice = {
     id,
     created_at,
     payment_due,
     description,
-    payment_terms: Number(payment_terms),
+    payment_terms: toSafeNumber(payment_terms, 30),
     client_name: clientName,
     client_email: clientEmail,
     status,
-    total,
+    tax_rate: numericTaxRate,
+    tax_amount: roundMoney(taxAmount),
+    discount: numericDiscount,
+    discount_type: discountType,
+    discount_amount: roundMoney(calculateDiscountAmount),
+    subtotal: roundMoney(subtotal),
+    total: roundMoney(totalAmount),
     sender_street,
     sender_city,
     sender_post_code,

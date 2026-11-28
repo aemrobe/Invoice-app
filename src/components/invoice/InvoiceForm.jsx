@@ -23,8 +23,21 @@ import SaveChangesAction from "./SaveChangesAction";
 
 const SECTION_TITLE_STYLES = "heading-S2 text-brand-primary capitalize mb-6";
 
-const validateRequired = (value) =>
-  value.trim() !== "" || FIELD_REQUIRED_MESSAGE;
+const validateRequired = (value) => {
+  if (value === null || value === undefined) {
+    return FIELD_REQUIRED_MESSAGE;
+  }
+
+  if (typeof value === "number") {
+    return !Number.isNaN(value) || FIELD_REQUIRED_MESSAGE;
+  }
+
+  if (typeof value === "string") {
+    return value.trim() !== "" || FIELD_REQUIRED_MESSAGE;
+  }
+
+  return Boolean(value) || FIELD_REQUIRED_MESSAGE;
+};
 
 function InvoiceForm({
   editInvoice = null,
@@ -39,6 +52,9 @@ function InvoiceForm({
     clientAddress: { street: "", city: "", postcode: "", country: "" },
     createdAt: new Date().toISOString(),
     paymentTerms: 30,
+    taxRate: 0,
+    discount: 0,
+    discountType: "fixed",
     description: "",
     items: [],
   };
@@ -79,6 +95,9 @@ function InvoiceForm({
             clientAddress:
               editInvoice.clientAddress || defaultFormValues.clientAddress,
             createdAt: editInvoice.createdAt || defaultFormValues.createdAt,
+            discount: editInvoice.discount || 0,
+            discountType: editInvoice.discountType || "fixed",
+            taxRate: editInvoice.taxRate || 0,
             paymentTerms: editInvoice.paymentTerms || 30,
             description: editInvoice.description || "",
             items: editInvoice.items?.length > 0 ? editInvoice.items : [],
@@ -200,6 +219,7 @@ function InvoiceForm({
 
   const handleSaveAndSend = async (data) => {
     setPendingAction("saveAndSend");
+
     startTransition(async () => {
       const res = await createNewInvoice(data);
 
@@ -319,7 +339,7 @@ function InvoiceForm({
       <form onSubmit={handleSubmit(handleSaveAndSend, onError)}>
         <div
           ref={modalRef}
-          className={`outline-none fixed lg:absolute flex flex-col  z-20  bg-surface-modal inset-x-0 top-18 bottom-0 md:top-20  lg:top-0 lg:left-0 pt-2 md:pt-34  ${className} max-w-100 md:max-w-154 lg:max-w-179.75 md:rounded-tr-[1.25rem] md:rounded-br-[1.25rem]  md:pt-0`}
+          className={`outline-none fixed lg:absolute flex flex-col z-20  bg-surface-modal inset-x-0 top-18 bottom-0 md:top-20  lg:top-0 lg:left-0 pt-2 md:pt-34 ${className} max-w-100 md:max-w-154 lg:max-w-179.75 md:rounded-tr-[1.25rem] md:rounded-br-[1.25rem]  md:pt-0`}
         >
           <div className="flex-1 min-h-0 flex flex-col pr-2 md:pr-8">
             <div
@@ -430,6 +450,7 @@ function InvoiceForm({
                   />
 
                   <CustomSelect
+                    labelId={"label-select-paymentTerms"}
                     defaultValue={editInvoice?.paymentTerms || 30}
                     options={[
                       { label: "Net 1 Day", value: 1 },
@@ -446,7 +467,7 @@ function InvoiceForm({
                 <FormRow
                   id={"project-description"}
                   label={"Project Description"}
-                  className={"mb-17.25 md:mb-6.75 lg:mb-8.75"}
+                  className={"mb-12.25 md:mb-6.75 lg:mb-8.75"}
                   error={errors?.description?.message}
                   {...register("description", {
                     validate: validateRequired,
@@ -461,6 +482,46 @@ function InvoiceForm({
                 >
                   {annoucement}
                 </div>
+
+                <FormSection
+                  className="mb-17.25 md:mb-6.75 lg:mb-8.75"
+                  title="Calculations"
+                  legendClassName={`text-[1.125rem] mb-5.5 md:mb-3.5 font-bold leading-8 tracking-[-0.38px] text-slate-380`}
+                >
+                  <div
+                    className={`grid grid-cols-2 md:grid-cols-3 gap-x-5.75 md:gap-x-6 gap-y-6.25 ${className}`}
+                  >
+                    <FormRow
+                      id={"tax-rate"}
+                      label={"Tax Rate (%)"}
+                      error={errors?.taxRate?.message}
+                      {...register(`taxRate`, {
+                        validate: validateRequired,
+                      })}
+                    />
+
+                    <FormRow
+                      id={`discount-value`}
+                      label={"Discount"}
+                      error={errors?.discount?.message}
+                      {...register(`discount`, {
+                        validate: validateRequired,
+                      })}
+                    />
+
+                    <CustomSelect
+                      labelId={"label-select-discountType"}
+                      defaultValue={editInvoice?.discountType || "fixed"}
+                      options={[
+                        { label: "Fixed", value: "fixed" },
+                        { label: "Percentage", value: "percentage" },
+                      ]}
+                      label={"Discount Type"}
+                      name={"discountType"}
+                      setValue={setValue}
+                    />
+                  </div>
+                </FormSection>
 
                 <FormSection
                   className="mb-0"

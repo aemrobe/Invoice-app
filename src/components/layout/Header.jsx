@@ -39,6 +39,7 @@ function Header() {
 
       <div className="flex  items-center lg:flex-col">
         <ThemeToggler />
+
         <div
           className="border border-border-divider self-stretch ml-6 lg:ml-0 lg:mb-6"
           aria-hidden="true"

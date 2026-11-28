@@ -5,7 +5,14 @@ import { ANIMATION_DURATION_FILTER_MENU } from "@/lib/constants/durations";
 import { ChevronIcon } from "@/components/icons";
 import { useOutsideClicks } from "@/hooks/useOutsideClicks";
 
-function CustomSelect({ label, name, options, defaultValue, setValue }) {
+function CustomSelect({
+  label,
+  name,
+  labelId,
+  options,
+  defaultValue,
+  setValue,
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [selectedOption, setSelectedOption] = useState(() =>
@@ -125,7 +132,7 @@ function CustomSelect({ label, name, options, defaultValue, setValue }) {
   return (
     <div ref={closeOutsideClickRef} className="flex flex-col relative">
       <span
-        id="label-select"
+        id={labelId}
         className="leading-tight-s text-form-label capitalize mb-2.25"
       >
         {label}
@@ -140,7 +147,7 @@ function CustomSelect({ label, name, options, defaultValue, setValue }) {
         aria-haspopup="listbox"
         aria-controls="list-box-select"
         aria-expanded={isVisible}
-        aria-labelledby={"label-select"}
+        aria-labelledby={labelId}
         aria-activedescendant={
           isOpen && activeIndex >= 0 ? `option-${activeIndex}` : undefined
         }
@@ -166,7 +173,7 @@ function CustomSelect({ label, name, options, defaultValue, setValue }) {
             className="divide-y divide-control-border"
             id="list-box-select"
             role="listbox"
-            aria-labelledby={"label-select"}
+            aria-labelledby={labelId}
           >
             {options.map((option, index) => {
               const isHighlighted = index === activeIndex && isKeyboardMode;

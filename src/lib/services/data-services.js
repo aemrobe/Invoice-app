@@ -4,7 +4,7 @@ export const getInvoices = async ({ filter }) => {
   let query = supabase
     .from("invoices")
     .select(
-      "id,createdAt:created_at,paymentDue:payment_due,description,paymentTerms:payment_terms,status,total,clientName:client_name,clientEmail:client_email,clientStreet:client_street,clientCity:client_city,clientPostCode:client_post_code,clientCountry:client_country,senderStreet:sender_street,senderCity:sender_city,senderPostCode:sender_post_code,senderCountry:sender_country,items:invoice_items(*)",
+      "id,createdAt:created_at,paymentDue:payment_due,description,paymentTerms:payment_terms,status,subtotal,total,discount,discountType:discount_type,discountAmount:discount_amount,taxRate:tax_rate,taxAmount:tax_amount,clientName:client_name,clientEmail:client_email,clientStreet:client_street,clientCity:client_city,clientPostCode:client_post_code,clientCountry:client_country,senderStreet:sender_street,senderCity:sender_city,senderPostCode:sender_post_code,senderCountry:sender_country,items:invoice_items(*)",
       {
         count: "exact",
       },
@@ -32,7 +32,13 @@ export const getInvoices = async ({ filter }) => {
     description: invoice.description,
     paymentTerms: invoice.paymentTerms,
     status: invoice.status,
+    subtotal: invoice.subtotal,
     total: invoice.total,
+    discount: invoice.discount,
+    discountAmount: invoice.discountAmount,
+    discountType: invoice.discountType,
+    taxRate: invoice.taxRate,
+    taxAmount: invoice.taxAmount,
     clientName: invoice.clientName,
     clientEmail: invoice.clientEmail,
     senderAddress: {
@@ -57,10 +63,12 @@ export async function getInvoice(id) {
   const { data: invoice, error } = await supabase
     .from("invoices")
     .select(
-      "id,createdAt:created_at,paymentDue:payment_due,description,paymentTerms:payment_terms,status,total,clientName:client_name,clientEmail:client_email,clientStreet:client_street,clientCity:client_city,clientPostCode:client_post_code,clientCountry:client_country,senderStreet:sender_street,senderCity:sender_city,senderPostCode:sender_post_code,senderCountry:sender_country,items:invoice_items(*)",
+      "id,createdAt:created_at,paymentDue:payment_due,description,paymentTerms:payment_terms,status,subtotal,total,discount,discountAmount:discount_amount,discountType:discount_type,taxRate:tax_rate,taxAmount:tax_amount,clientName:client_name,clientEmail:client_email,clientStreet:client_street,clientCity:client_city,clientPostCode:client_post_code,clientCountry:client_country,senderStreet:sender_street,senderCity:sender_city,senderPostCode:sender_post_code,senderCountry:sender_country,items:invoice_items(*)",
     )
     .eq("id", id)
     .single();
+
+  // await new Promise((resolve) => setTimeout(resolve, 3000));
 
   if (error) {
     if (error.code === "PGRST116") {
@@ -82,7 +90,13 @@ export async function getInvoice(id) {
     description: invoice.description,
     paymentTerms: invoice.paymentTerms,
     status: invoice.status,
+    subtotal: invoice.subtotal,
     total: invoice.total,
+    discount: invoice.discount,
+    discountType: invoice.discountType,
+    discountAmount: invoice.discountAmount,
+    taxRate: invoice.taxRate,
+    taxAmount: invoice.taxAmount,
     clientName: invoice.clientName,
     clientEmail: invoice.clientEmail,
     senderAddress: {

@@ -37,11 +37,17 @@ async function Page({ params }) {
     clientEmail = "",
     items = [],
     total = 0,
+    subtotal = 0,
+    discount = 0,
+    discountType = "fixed",
+    discountAmount = 0,
+    taxRate = 0,
+    taxAmount = 0,
   } = invoice;
 
   const senderAddress = invoice?.senderAddress || {};
   const clientAddress = invoice?.clientAddress || {};
-  //
+
   return (
     <div className="flex-1 flex flex-col md:max-w-3xl lg:max-w-182.5 md:mx-auto md:w-full md:pb-12.25 lg:pb-16.25">
       <div className="px-6 md:px-10  lg:px-0 mt-8.25 md:mt-12.25 lg:mt-16.25 max-w-112.5 md:max-w-none mx-auto md:mx-0">
@@ -170,12 +176,43 @@ async function Page({ params }) {
             <InvoiceItemsMobile items={items} />
             <InvoicesItemsTable items={items} />
 
-            <div className="bg-surface-summary px-6 pt-6.5 pb-5.5 md:px-8 md:pt-6.75 md:pb-5.25 rounded-bl-lg rounded-br-lg flex justify-between items-center">
-              <p className="text-content-inverse md:hidden">Grand Total</p>
-              <p className="text-content-inverse hidden md:block">Amount Due</p>
-              <p className="text-content-inverse heading-M leading-8 tracking-[-0.031rem]">
-                {formatCurrency(total)}
-              </p>
+            {/* Financial Summary Breakdown */}
+            <div className="bg-surface-summary px-6 pt-6.5 pb-5.5 md:px-8 md:pt-6.75 md:pb-5.25 rounded-bl-lg rounded-br-lg text-content-inverse flex flex-col gap-3">
+              {/* Subtotal */}
+              <div className="flex justify-between items-center text-sm md:text-base opacity-90">
+                <span>Subtotal</span>
+                <span>{formatCurrency(subtotal)}</span>
+              </div>
+
+              {/* Discount (Only shown if a discount exists) */}
+              {Number(discountAmount) > 0 && (
+                <div className="flex justify-between items-center text-sm md:text-base opacity-90">
+                  <span>
+                    Discount{" "}
+                    {discountType === "percentage" ? `(${discount}%)` : ""}
+                  </span>
+                  <span>-{formatCurrency(discountAmount)}</span>
+                </div>
+              )}
+
+              {/* Tax Amount (Only shown if tax rate exists) */}
+              {Number(taxRate) > 0 && (
+                <div className="flex justify-between items-center text-sm md:text-base opacity-90">
+                  <span>Tax ({taxRate}%)</span>
+                  <span>+{formatCurrency(taxAmount)}</span>
+                </div>
+              )}
+
+              {/* Divider Line */}
+              <div className="border-t border-white/20 pt-3 flex justify-between items-center">
+                <p className="text-content-inverse md:hidden">Grand Total</p>
+                <p className="text-content-inverse hidden md:block">
+                  Amount Due
+                </p>
+                <p className="text-content-inverse heading-M leading-8 tracking-[-0.031rem]">
+                  {formatCurrency(total)}
+                </p>
+              </div>
             </div>
           </div>
         </div>
