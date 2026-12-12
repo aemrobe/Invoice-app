@@ -1,6 +1,6 @@
 "use client";
 import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
-import { formatDate } from "../../lib/utils/formatters";
+import { formatCurrency, formatDate } from "../../lib/utils/formatters";
 
 const styles = StyleSheet.create({
   page: {
@@ -91,14 +91,24 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#0c0e16",
   },
-  totalContainer: {
+  row: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    justifyContent: "space-between",
+  },
+  totalContainer: {
     backgroundColor: "#373b53",
     padding: 24,
+    gap: 10,
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,
+  },
+  breakdownLabel: {
+    color: "#dfe3fa",
+  },
+  breakdownValue: {
+    color: "#fff",
+    fontWeight: "bold",
   },
   totalLabel: {
     color: "#fff",
@@ -122,6 +132,12 @@ function InvoicePDFDocument({ invoice }) {
     clientEmail,
     items,
     total,
+    subtotal,
+    discount,
+    discountType,
+    discountAmount,
+    taxRate,
+    taxAmount,
   } = invoice;
 
   const documentTitle = `Invoice #${invoiceId}`;
@@ -186,7 +202,15 @@ function InvoicePDFDocument({ invoice }) {
 
         {/* Line Items Section */}
         <View>
-          <View style={styles.tableHeader}>
+          <View
+            style={[
+              styles.tableHeader,
+              {
+                borderTopLeftRadius: 8,
+                borderTopRightRadius: 8,
+              },
+            ]}
+          >
             <Text style={[styles.headerText, styles.colName]}>Item Name</Text>
             <Text style={[styles.headerText, styles.colQty]}>QTY.</Text>
             <Text style={[styles.headerText, styles.colPrice]}>Price</Text>
@@ -208,7 +232,7 @@ function InvoicePDFDocument({ invoice }) {
               {item.name}
             </Text>
             <Text style={styles.colQty}>{item.quantity}</Text>
-            <Text style={styles.colPrice}>$ {item.price.toFixed(2)}</Text>
+            <Text style={styles.colPrice}>{formatCurrency(item.price)}</Text>
             <Text
               style={[
                 styles.colTotal,
@@ -217,14 +241,52 @@ function InvoicePDFDocument({ invoice }) {
                 },
               ]}
             >
-              $ {item.total.toFixed(2)}
+              {formatCurrency(item.total)}
             </Text>
           </View>
         ))}
 
         <View style={styles.totalContainer}>
-          <Text style={styles.totalLabel}>Amount</Text>
-          <Text style={styles.totalAmount}>$ {total.toFixed(2)}</Text>
+          <View style={styles.row}>
+            <Text style={styles.breakdownLabel}>Subtotal</Text>
+            <Text style={styles.breakdownValue}>
+              {formatCurrency(subtotal)}
+            </Text>
+          </View>
+
+          {Number(discountAmount) > 0 && (
+            <View style={styles.row}>
+              <Text style={styles.breakdownLabel}>
+                Discount {discountType === "percentage" ? `(${discount}%)` : ""}
+              </Text>
+              <Text style={styles.breakdownValue}>
+                -{formatCurrency(discountAmount)}
+              </Text>
+            </View>
+          )}
+
+          {Number(taxRate) > 0 && (
+            <View style={styles.row}>
+              <Text style={styles.breakdownLabel}>Tax {`(${taxRate}%)`}</Text>
+              <Text style={styles.breakdownValue}>
+                +{formatCurrency(taxAmount)}
+              </Text>
+            </View>
+          )}
+
+          <View
+            style={[
+              styles.row,
+              {
+                paddingTop: 10,
+                borderTopWidth: 1,
+                borderTopColor: "rgba(255,255,255,0.2)",
+              },
+            ]}
+          >
+            <Text style={styles.totalLabel}>Amount</Text>
+            <Text style={styles.totalAmount}>{formatCurrency(total)}</Text>
+          </View>
         </View>
       </Page>
     </Document>
