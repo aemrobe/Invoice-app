@@ -39,6 +39,8 @@ Beyond the standard Frontend Mentor requirements, I implemented a custom product
 
 - Browser-Native CSV & Spreadsheet Export: Implemented a client-side data export utility using the native `Blob` API that transforms invoice datasets into formatted comma-separated value structures on the fly. Users can instantly download their complete or filtered financial ledger (`.csv`) directly from the invoice list panel, ensuring seamless integration with Excel, Google Sheets, and standard accounting software without external library bloat.
 
+- Comprehensive Invoice Calculation Engine (Subtotal, Discount & Tax): Built a full financial breakdown supporting fixed and percentage discounts alongside post-discount tax calculations. Normalized all numeric inputs with safe parsing and two-decimal currency rounding across invoice creation, editing, draft saving, database persistence, and downloadable PDF statements.
+
 ### Screenshot
 
 ![](./screenshots/invoice-app-desktop-view.png)
