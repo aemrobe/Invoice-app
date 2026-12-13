@@ -7,19 +7,35 @@ export function exportInvoicesToCSV(invoices) {
     "Client Name",
     "Client Email",
     "Payment Due",
+    "Subtotal",
+    "Discount Type",
+    "Discount Input",
+    "Discount",
+    "Tax Rate",
+    "Tax",
     "Total",
     "Status",
   ];
 
   // This will be turned into arrays of array in which each array is a row. a comma separated values are columns
-  const rows = invoices.map((inv) => [
-    inv.id,
-    `"${inv.clientName || ""}"`, // Wrap in quotes in case names contain commas
-    inv.clientEmail || "",
-    inv.paymentDue || "",
-    inv.total || 0,
-    inv.status || "draft",
-  ]);
+  const rows = invoices.map((inv) => {
+    const safeClientName = (inv.clientName || "").replace(/"/g, '""');
+
+    return [
+      inv.id,
+      `"${safeClientName}"`, // Wrap in quotes in case names contain commas
+      inv.clientEmail ?? "",
+      inv.paymentDue ?? "",
+      inv.subtotal ?? 0,
+      inv.discountType ?? "",
+      inv.discount ?? 0,
+      inv.discountAmount ?? 0,
+      inv.taxRate ?? 0,
+      inv.taxAmount ?? 0,
+      inv.total ?? 0,
+      inv.status ?? "draft",
+    ];
+  });
 
   const csvContent = [
     headers.join(","),
@@ -38,4 +54,5 @@ export function exportInvoicesToCSV(invoices) {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
